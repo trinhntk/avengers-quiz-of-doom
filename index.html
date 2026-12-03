@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Avengers: Quiz of Doom</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ============================================================ -->
+  <!-- SCREEN: LOADING                                                -->
+  <!-- ============================================================ -->
+  <div id="screen-loading" class="screen">
+    <div class="loading-box">
+      <h1 class="game-title">AVENGERS<span class="accent">: QUIZ OF DOOM</span></h1>
+      <div class="spinner"></div>
+      <p>Loading heroes...</p>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SCREEN: CHARACTER SELECT                                       -->
+  <!-- ============================================================ -->
+  <div id="screen-select" class="screen hidden">
+    <h1 class="game-title small">AVENGERS<span class="accent">: QUIZ OF DOOM</span></h1>
+    <p class="subtitle">Answer English questions correctly to defeat the villains!</p>
+
+    <div class="name-input-row">
+      <label for="student-name">Student name:</label>
+      <input type="text" id="student-name" placeholder="Enter your name" maxlength="20" autocomplete="off" />
+    </div>
+
+    <div id="hero-cards" class="hero-cards"></div>
+
+    <button id="btn-start-game" class="btn btn-primary btn-large" disabled>Choose a hero to start</button>
+    <p class="hint">Press <b>T</b> on this screen for Teacher Mode (jump to any stage)</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SCREEN: TEACHER STAGE SELECT                                   -->
+  <!-- ============================================================ -->
+  <div id="screen-teacher" class="screen hidden">
+    <h2>Teacher Mode — Jump to Stage</h2>
+    <div id="teacher-stage-list" class="teacher-stage-list"></div>
+    <button id="btn-teacher-back" class="btn btn-secondary">Back</button>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SCREEN: STAGE INTRO (villain dialogue)                         -->
+  <!-- ============================================================ -->
+  <div id="screen-stage-intro" class="screen hidden">
+    <div class="intro-box">
+      <div class="stage-label" id="intro-stage-label">STAGE 1</div>
+      <h2 id="intro-villain-name">Loki</h2>
+      <p id="intro-villain-line" class="villain-line"></p>
+      <button id="btn-begin-battle" class="btn btn-primary btn-large">Begin Battle!</button>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- HUD (shown during battle)                                      -->
+  <!-- ============================================================ -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="hud-hero-panel">
+        <div class="hud-portrait hero-portrait" id="hud-hero-portrait"></div>
+        <div class="hud-info">
+          <div class="hud-name" id="hud-hero-name">Hero</div>
+          <div class="hearts" id="hud-hearts"></div>
+        </div>
+      </div>
+
+      <div class="hud-stage-indicator" id="hud-stage-indicator">STAGE 1 / 5</div>
+
+      <div class="hud-villain-panel">
+        <div class="hud-info hud-info-right">
+          <div class="hud-name" id="hud-villain-name">Loki</div>
+          <div class="hp-bar-track">
+            <div class="hp-bar-fill" id="hud-hp-fill"></div>
+            <div class="hp-bar-text" id="hud-hp-text">100/100</div>
+          </div>
+          <div class="combo-label hidden" id="hud-combo">COMBO x2!</div>
+        </div>
+        <div class="hud-portrait villain-portrait" id="hud-villain-portrait"></div>
+      </div>
+    </div>
+
+    <div class="hud-corner-buttons">
+      <button id="btn-mute" class="icon-btn" title="Toggle sound">🔊</button>
+      <button id="btn-fullscreen" class="icon-btn" title="Fullscreen">⛶</button>
+    </div>
+
+    <div class="boss-timer hidden" id="boss-timer">
+      <svg viewBox="0 0 36 36" class="timer-ring">
+        <circle class="timer-ring-bg" cx="18" cy="18" r="16"></circle>
+        <circle class="timer-ring-fg" id="timer-ring-fg" cx="18" cy="18" r="16"></circle>
+      </svg>
+      <span id="timer-number">20</span>
+    </div>
+
+    <!-- Move pad: walk the hero around the arena with arrow keys or touch -->
+    <div class="move-pad" id="move-pad" title="Move your hero (Arrow keys)">
+      <button class="move-btn move-up" data-dir="up" aria-label="Move up">▲</button>
+      <button class="move-btn move-left" data-dir="left" aria-label="Move left">◀</button>
+      <button class="move-btn move-right" data-dir="right" aria-label="Move right">▶</button>
+      <button class="move-btn move-down" data-dir="down" aria-label="Move down">▼</button>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- QUESTION PANEL                                                 -->
+  <!-- ============================================================ -->
+  <div id="question-panel" class="question-panel hidden">
+    <div class="question-text" id="question-text">Loading question...</div>
+    <div class="options-grid" id="options-grid">
+      <button class="option-btn" data-index="0"><span class="opt-letter">A</span><span class="opt-text"></span></button>
+      <button class="option-btn" data-index="1"><span class="opt-letter">B</span><span class="opt-text"></span></button>
+      <button class="option-btn" data-index="2"><span class="opt-letter">C</span><span class="opt-text"></span></button>
+      <button class="option-btn" data-index="3"><span class="opt-letter">D</span><span class="opt-text"></span></button>
+    </div>
+    <div class="explain-box hidden" id="explain-box">
+      <p id="explain-text"></p>
+      <button id="btn-next-question" class="btn btn-secondary">Next ▶</button>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SCREEN: TRY AGAIN (player lost all hearts)                     -->
+  <!-- ============================================================ -->
+  <div id="screen-defeat" class="screen hidden">
+    <div class="intro-box">
+      <h2>Try Again!</h2>
+      <p id="defeat-villain-line" class="villain-line"></p>
+      <button id="btn-retry-stage" class="btn btn-primary btn-large">Retry Battle</button>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SCREEN: VICTORY (stage cleared)                                -->
+  <!-- ============================================================ -->
+  <div id="screen-victory" class="screen hidden">
+    <div class="intro-box">
+      <h2>Victory!</h2>
+      <p id="victory-villain-line" class="villain-line"></p>
+      <div class="stars" id="victory-stars">
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+      <button id="btn-next-stage" class="btn btn-primary btn-large">Next Battle ▶</button>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SCREEN: FINAL ENDING (Doom defeated)                           -->
+  <!-- ============================================================ -->
+  <div id="screen-ending" class="screen hidden">
+    <div class="intro-box ending-box">
+      <h1 class="game-title small">VICTORY!</h1>
+      <h2>The World Is Saved!</h2>
+      <div id="ending-stats" class="ending-stats"></div>
+      <button id="btn-play-again" class="btn btn-primary btn-large">Play Again</button>
+    </div>
+  </div>
+
+  <!-- Floating damage / CORRECT text layer -->
+  <div id="floating-layer" class="floating-layer"></div>
+
+  <!-- Screen flash overlay (hit feedback) -->
+  <div id="flash-overlay" class="flash-overlay"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
