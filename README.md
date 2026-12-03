@@ -1,14 +1,23 @@
 # Avengers: Quiz of Doom
 
 Game nhập vai 3D chạy ngay trên trình duyệt, giúp học sinh vừa luyện tiếng Anh
-vừa ôn lại các sự kiện trong loạt phim Avengers. Chọn một anh hùng, lần lượt
-đánh bại các villain bằng cách trả lời đúng câu hỏi trắc nghiệm A/B/C/D, và
-đối đầu với boss cuối **Doctor Doom**.
+vừa ôn lại các sự kiện trong loạt phim Avengers. Cốt truyện: Doctor Doom đánh
+cắp một cỗ máy cổ xưa và xé rách không-thời-gian — nhóm Avengers chế tạo một
+"cỗ máy xuyên chiều" (Chrono-Rift Machine) để đuổi theo hắn qua từng vũ trụ
+song song. Chọn một anh hùng, xuyên qua từng khe nứt không gian (rift) để
+đánh bại villain trấn giữ, bằng cách trả lời đúng câu hỏi trắc nghiệm A/B/C/D,
+và đối đầu với boss cuối **Doctor Doom**.
 
 Toàn bộ nhân vật là **thiết kế 3D gốc** (dựng từ khối hình học Three.js, dáng
-"silhouette" tối màu + viền/mắt phát sáng theo màu riêng), không sao chép
-logo, trang phục hay khuôn mặt chính thức của Marvel. Âm thanh được tạo bằng
-Web Audio API, không dùng file nhạc/ảnh bên ngoài.
+"silhouette" tối màu + viền/mắt phát sáng theo màu riêng, có hiệu ứng bloom
+điện ảnh), không sao chép logo, trang phục hay khuôn mặt chính thức của
+Marvel. Âm thanh được tạo bằng Web Audio API, không dùng file nhạc/ảnh bên
+ngoài.
+
+**Word Codex** — từ khó trong lời thoại cốt truyện được gạch chân; bấm vào
+để xem nghĩa tiếng Việt + định nghĩa tiếng Anh, và có thể lưu lại vào sổ từ
+vựng cá nhân (📖, mở được từ màn chọn nhân vật hoặc trong lúc chơi), lưu qua
+các lần chơi sau.
 
 ## 1. Cách mở game
 
@@ -105,6 +114,25 @@ file. Tóm tắt:
 Sau khi sửa file, chỉ cần tải lại trang (F5) là thấy câu hỏi mới ngay, không
 cần cài đặt gì thêm.
 
+### Thêm / sửa từ vựng cho Word Codex
+
+Mở file **`data/vocabulary.js`** — cũng có hướng dẫn tiếng Việt ở đầu file.
+Mỗi từ có dạng:
+
+```js
+{
+  forms: ["rift", "rifts"],   // các biến thể của từ xuất hiện trong lời thoại
+  pos: "noun",                  // loại từ
+  vi: "khe nứt...",             // nghĩa tiếng Việt
+  en: "a crack or split...",    // định nghĩa tiếng Anh
+}
+```
+
+Trò chơi sẽ **tự động gạch chân** bất kỳ từ nào trong `forms` khi nó xuất hiện
+trong lời thoại cốt truyện (màn máy thời không, lời villain mở màn/gục ngã ở
+`js/battle.js`, phần `STAGE_CONFIG` và `TIME_MACHINE_INTRO`) — không cần đánh
+dấu gì thêm trong câu, chỉ cần dùng đúng từ đó khi viết lời thoại.
+
 ## 5. Cách chia sẻ cho học sinh
 
 Vì game không cần backend/database, bạn có thể đưa lên internet miễn phí:
@@ -139,9 +167,11 @@ avengers-quiz/
 │   ├── battle.js       Logic trận đấu: HP, combo, tim, chuyển màn
 │   ├── effects.js      Hiệu ứng chiêu thức, hạt, rung màn hình
 │   ├── ui.js            HUD, bảng câu hỏi, các màn hình menu
-│   └── audio.js         Âm thanh (Web Audio API)
+│   ├── audio.js         Âm thanh (Web Audio API)
+│   └── vocab.js         Nhận diện từ vựng, tooltip, sổ Word Codex
 └── data/
-    └── questions.js    Ngân hàng câu hỏi — giáo viên tự sửa ở đây
+    ├── questions.js    Ngân hàng câu hỏi — giáo viên tự sửa ở đây
+    └── vocabulary.js   Ngân hàng từ vựng cho Word Codex — giáo viên tự sửa
 ```
 
 ## 7. Yêu cầu hệ thống

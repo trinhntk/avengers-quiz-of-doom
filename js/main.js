@@ -5,6 +5,9 @@
 // battle.js calls into whenever something needs to happen visually.
 // ============================================================================
 import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import {
   createHero, createVillain, updateCharacterAnim,
   triggerAttack, triggerHit, triggerDeath,
@@ -18,6 +21,10 @@ import {
 import * as ui from "./ui.js";
 import { audio } from "./audio.js";
 import { BattleManager, STAGE_CONFIG } from "./battle.js";
+import { initVocabInteractions } from "./vocab.js";
+
+initVocabInteractions();
+ui.initCodexButtons();
 
 // ---------------------------------------------------------------------------
 // Renderer / scene / camera
@@ -27,17 +34,41 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+// Give the renderer its real on-screen size BEFORE the composer reads it to
+// size its internal render targets — otherwise they can be created at 0x0
+// (some embedding contexts report window.innerWidth/Height as 0 for a
+// moment before first layout) and WebGL logs "Attachment has zero size".
+// UnrealBloomPass also builds several half-sized mip render targets, so a
+// too-small fallback (e.g. 1x1) still divides down to 0 — use a real
+// minimum instead.
+const initW = window.innerWidth || canvas.clientWidth || 1280;
+const initH = window.innerHeight || canvas.clientHeight || 720;
+renderer.setSize(initW, initH);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a0e1a);
 
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(45, initW / initH, 0.1, 100);
+
+// Post-processing: a soft bloom makes every glowing accent (eyes, belts,
+// weapons) actually bleed light, which reads as far more "cinematic" than
+// a flat emissive material alone.
+const composer = new EffectComposer(renderer);
+composer.setSize(initW, initH);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.6, 0.5, 0.15);
+composer.addPass(bloomPass);
 
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
+  const w = window.innerWidth || canvas.clientWidth || 1280;
+  const h = window.innerHeight || canvas.clientHeight || 720;
   renderer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  composer.setSize(w, h);
+  bloomPass.setSize(w, h);
 }
 window.addEventListener("resize", resize);
 resize();
@@ -252,7 +283,7 @@ ui.initCharacterSelect({
   onSelect: (heroId) => { selectedHeroId = heroId; setPreviewHero(heroId); },
   onStartGame: (heroId, studentName) => {
     battle.setHero(heroId, studentName);
-    battle.enterStage(0);
+    battle.beginJourney();
   },
   onTeacherMode: () => {
     ui.showScreen("screen-teacher");
@@ -365,6 +396,6 @@ function animate() {
   camera.position.set(preset.pos.x + swayX + shake.x, preset.pos.y + swayY + shake.y, preset.pos.z);
   camera.lookAt(preset.look);
 
-  renderer.render(scene, camera);
+  composer.render();
 }
 animate();

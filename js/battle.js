@@ -13,36 +13,41 @@ const MAX_LIVES = 3;
 const BOSS_TIMER_SECONDS = 20;
 const SAVE_KEY = "avengers_quiz_of_doom_save_v1";
 
+// Shown once, right before Stage 1 — sets up the "chrono-rift machine"
+// premise: the team travels through dimensional rifts to chase Doom.
+export const TIME_MACHINE_INTRO =
+  "The multiverse is fracturing. Doctor Doom has stolen an ancient device and torn open a rift between worlds — now every universe hangs in the balance. The Avengers built one last machine, bold and untested, to chase him through the chaos. Step inside, traveler. On the other side of that rift, a villain is waiting.";
+
 export const STAGE_CONFIG = [
   {
     villainId: "loki", questionsKey: "stage1",
-    arenaName: "Golden Palace",
-    openingLine: "Ah, another mortal who thinks they can out-talk a god. Let's play a little game.",
-    defeatLine: "Impressive... for a mortal. I yield... for now.",
+    arenaName: "Rift One: The Golden Palace",
+    openingLine: "So, the rift finally spat out a mortal. Welcome to my realm, little traveler — let's play a little game, shall we?",
+    defeatLine: "Impressive, for a mortal. I yield, for now... but this is far from over.",
   },
   {
     villainId: "redskull", questionsKey: "stage2",
-    arenaName: "HYDRA Secret Base",
-    openingLine: "Welcome to your doom, little hero. HYDRA never stops growing!",
-    defeatLine: "This... is not... the end of HYDRA!",
+    arenaName: "Rift Two: The HYDRA Base",
+    openingLine: "Another traveler through the rift. HYDRA thrives in every universe it touches — welcome to your doom.",
+    defeatLine: "This is not the end of HYDRA! We thrive even in defeat!",
   },
   {
     villainId: "ultron", questionsKey: "stage3",
-    arenaName: "Floating Steel City",
-    openingLine: "I am Ultron. You are outdated. Answer correctly, if you can.",
-    defeatLine: "There... are no... strings on me... anymore...",
+    arenaName: "Rift Three: The Floating Steel City",
+    openingLine: "A visitor through the rift. How delightfully obsolete you already are.",
+    defeatLine: "There are no strings on me... not even in this foolish, fractured universe.",
   },
   {
     villainId: "thanos", questionsKey: "stage4",
-    arenaName: "Ruined Purple World",
-    openingLine: "I am inevitable. Balance must be restored, with or without you.",
-    defeatLine: "I... I don't regret it... but... perhaps I am not inevitable.",
+    arenaName: "Rift Four: The Ruined Purple World",
+    openingLine: "You crossed the rift to stop the inevitable? Bold. Foolish. But bold.",
+    defeatLine: "I don't regret it. Perhaps... I am not as inevitable as I believed.",
   },
   {
     villainId: "doom", questionsKey: "boss",
-    arenaName: "Doom's Dark Castle",
-    openingLine: "I am Victor Von Doom! Kneel before the true ruler of this world!",
-    defeatLine: "This is impossible! Doom does NOT lose... to a student...!",
+    arenaName: "Final Rift: Doom's Dark Castle",
+    openingLine: "So the rift brings me an untested little challenger. I am Victor Von Doom, ruler of every world I touch.",
+    defeatLine: "Impossible! Doom does NOT yield... to a mortal student!",
   },
 ];
 
@@ -94,6 +99,15 @@ export class BattleManager {
 
   getHero() {
     return HEROES[this.heroId];
+  }
+
+  // Shown once per run, right after hero selection — sets up the
+  // time-machine / multiverse premise before Stage 1 begins.
+  beginJourney() {
+    ui.showTimeMachineIntro({
+      text: TIME_MACHINE_INTRO,
+      onContinue: () => this.enterStage(0),
+    });
   }
 
   // ---- stage lifecycle --------------------------------------------------

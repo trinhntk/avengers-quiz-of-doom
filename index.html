@@ -18,6 +18,9 @@
   <!-- 3D canvas -->
   <canvas id="game-canvas"></canvas>
 
+  <!-- Cinematic vignette overlay (sits above the canvas, below all UI) -->
+  <div class="vignette-overlay"></div>
+
   <!-- ============================================================ -->
   <!-- SCREEN: LOADING                                                -->
   <!-- ============================================================ -->
@@ -45,6 +48,7 @@
 
     <button id="btn-start-game" class="btn btn-primary btn-large" disabled>Choose a hero to start</button>
     <p class="hint">Press <b>T</b> on this screen for Teacher Mode (jump to any stage)</p>
+    <button class="btn btn-secondary btn-codex-corner btn-open-codex" title="Word Codex">📖 Word Codex</button>
   </div>
 
   <!-- ============================================================ -->
@@ -57,6 +61,18 @@
   </div>
 
   <!-- ============================================================ -->
+  <!-- SCREEN: TIME MACHINE INTRO (shown once, before Stage 1)        -->
+  <!-- ============================================================ -->
+  <div id="screen-timemachine" class="screen hidden">
+    <div class="intro-box timemachine-box">
+      <div class="stage-label">THE CHRONO-RIFT MACHINE</div>
+      <h2>Mission Briefing</h2>
+      <p id="timemachine-text" class="villain-line timemachine-text"></p>
+      <button id="btn-step-inside" class="btn btn-primary btn-large">Step Inside ▶</button>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
   <!-- SCREEN: STAGE INTRO (villain dialogue)                         -->
   <!-- ============================================================ -->
   <div id="screen-stage-intro" class="screen hidden">
@@ -65,6 +81,19 @@
       <h2 id="intro-villain-name">Loki</h2>
       <p id="intro-villain-line" class="villain-line"></p>
       <button id="btn-begin-battle" class="btn btn-primary btn-large">Begin Battle!</button>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- WORD CODEX MODAL (can open from select screen or in-battle)    -->
+  <!-- ============================================================ -->
+  <div id="codex-modal" class="codex-modal hidden">
+    <div class="codex-panel">
+      <div class="codex-header">
+        <h2>📖 Word Codex</h2>
+        <button id="btn-close-codex" class="icon-btn" title="Close">✕</button>
+      </div>
+      <div id="codex-list" class="codex-list"></div>
     </div>
   </div>
 
@@ -97,6 +126,7 @@
     </div>
 
     <div class="hud-corner-buttons">
+      <button class="icon-btn btn-open-codex" title="Word Codex">📖</button>
       <button id="btn-mute" class="icon-btn" title="Toggle sound">🔊</button>
       <button id="btn-fullscreen" class="icon-btn" title="Fullscreen">⛶</button>
     </div>

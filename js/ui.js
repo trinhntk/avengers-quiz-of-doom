@@ -5,9 +5,10 @@
 // ============================================================================
 import { HEROES } from "./characters.js";
 import { audio } from "./audio.js";
+import { renderWithVocab, getCodexEntries, removeFromCodex } from "./vocab.js";
 
 const screens = [
-  "screen-loading", "screen-select", "screen-teacher", "screen-stage-intro",
+  "screen-loading", "screen-select", "screen-teacher", "screen-timemachine", "screen-stage-intro",
   "screen-defeat", "screen-victory", "screen-ending",
 ];
 
@@ -91,12 +92,58 @@ export function initTeacherMode(stageList, onJump, onBack) {
 }
 
 // ---------------------------------------------------------------------------
+// Time machine intro — shown once, right before Stage 1
+// ---------------------------------------------------------------------------
+export function showTimeMachineIntro({ text, onContinue }) {
+  document.getElementById("timemachine-text").innerHTML = renderWithVocab(text);
+  showScreen("screen-timemachine");
+  document.getElementById("btn-step-inside").onclick = () => { audio.playClick(); onContinue?.(); };
+}
+
+// ---------------------------------------------------------------------------
+// Word Codex — a small saved-vocabulary book the student can reopen anytime
+// ---------------------------------------------------------------------------
+function renderCodexList() {
+  const entries = getCodexEntries();
+  const list = document.getElementById("codex-list");
+  if (entries.length === 0) {
+    list.innerHTML = `<p class="codex-empty">No words saved yet. Click any underlined word in the story to learn and save it here!</p>`;
+    return;
+  }
+  list.innerHTML = entries
+    .map(
+      (e) => `
+      <div class="codex-entry" data-key="${e.key}">
+        <div class="codex-entry-main">
+          <div class="codex-entry-title">${e.key.charAt(0).toUpperCase() + e.key.slice(1)} <span class="vocab-pos">${e.pos}</span></div>
+          <div class="vocab-vi">${e.vi}</div>
+          <div class="vocab-en">${e.en}</div>
+        </div>
+        <button class="codex-remove-btn" data-key="${e.key}" title="Remove">✕</button>
+      </div>`
+    )
+    .join("");
+  list.querySelectorAll(".codex-remove-btn").forEach((btn) => {
+    btn.onclick = () => { removeFromCodex(btn.dataset.key); audio.playClick(); renderCodexList(); };
+  });
+}
+
+export function initCodexButtons() {
+  const modal = document.getElementById("codex-modal");
+  const openModal = () => { renderCodexList(); modal.classList.remove("hidden"); audio.playClick(); };
+  const closeModal = () => modal.classList.add("hidden");
+  document.querySelectorAll(".btn-open-codex").forEach((btn) => btn.addEventListener("click", openModal));
+  document.getElementById("btn-close-codex").addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+}
+
+// ---------------------------------------------------------------------------
 // Stage intro
 // ---------------------------------------------------------------------------
 export function showStageIntro({ stageNum, totalStages, villainName, line, onBegin }) {
   document.getElementById("intro-stage-label").textContent = `STAGE ${stageNum}/${totalStages}`;
   document.getElementById("intro-villain-name").textContent = villainName;
-  document.getElementById("intro-villain-line").textContent = `"${line}"`;
+  document.getElementById("intro-villain-line").innerHTML = `"${renderWithVocab(line)}"`;
   showScreen("screen-stage-intro");
   const btn = document.getElementById("btn-begin-battle");
   btn.onclick = () => { audio.playClick(); onBegin?.(); };
@@ -259,7 +306,7 @@ export function showQuestion(questionObj, onAnswer) {
 // Victory / Defeat / Ending
 // ---------------------------------------------------------------------------
 export function showVictory({ villainLine, starCount, onNext, isFinalBoss }) {
-  document.getElementById("victory-villain-line").textContent = `"${villainLine}"`;
+  document.getElementById("victory-villain-line").innerHTML = `"${renderWithVocab(villainLine)}"`;
   const stars = document.querySelectorAll("#victory-stars .star");
   stars.forEach((s, i) => s.classList.toggle("lit", i < starCount));
   const btn = document.getElementById("btn-next-stage");
@@ -269,7 +316,7 @@ export function showVictory({ villainLine, starCount, onNext, isFinalBoss }) {
 }
 
 export function showDefeat({ villainLine, onRetry }) {
-  document.getElementById("defeat-villain-line").textContent = `"${villainLine}"`;
+  document.getElementById("defeat-villain-line").innerHTML = `"${renderWithVocab(villainLine)}"`;
   showScreen("screen-defeat");
   document.getElementById("btn-retry-stage").onclick = () => { audio.playClick(); onRetry?.(); };
 }

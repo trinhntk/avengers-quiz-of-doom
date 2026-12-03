@@ -38,6 +38,14 @@ html, body {
   z-index: 0;
 }
 
+.vignette-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55) 100%);
+}
+
 /* ---------------------------------------------------------------------- */
 /* Generic screen overlay                                                  */
 /* ---------------------------------------------------------------------- */
@@ -371,6 +379,107 @@ html, body {
 .move-left { grid-column: 1; grid-row: 2; }
 .move-right { grid-column: 3; grid-row: 2; }
 .move-down { grid-column: 2; grid-row: 2; }
+
+/* ---------------------------------------------------------------------- */
+/* Vocabulary words — underlined, clickable, inside narrative text         */
+/* ---------------------------------------------------------------------- */
+.vocab-word {
+  text-decoration: underline dotted var(--color-accent-2);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  color: inherit;
+}
+.vocab-word:hover { color: var(--color-accent-2); }
+
+.vocab-tooltip {
+  position: fixed;
+  z-index: 200;
+  max-width: 320px;
+  background: var(--color-panel-light);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  font-size: 0.9rem;
+}
+.vocab-tooltip.hidden { display: none; }
+.vocab-tooltip-title { font-weight: 800; font-size: 1.1rem; margin-bottom: 4px; }
+.vocab-pos { font-weight: 400; font-style: italic; color: var(--color-text-dim); font-size: 0.8rem; }
+.vocab-vi { font-weight: 700; margin-bottom: 2px; }
+.vocab-en { color: var(--color-text-dim); margin-bottom: 10px; }
+.vocab-save-btn {
+  display: block;
+  width: 100%;
+  background: rgba(255, 204, 51, 0.12);
+  border: 1px solid rgba(255, 204, 51, 0.4);
+  color: var(--color-accent);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--font-main);
+}
+.vocab-save-btn:hover { background: rgba(255, 204, 51, 0.22); }
+
+/* ---------------------------------------------------------------------- */
+/* Word Codex modal                                                        */
+/* ---------------------------------------------------------------------- */
+.btn-codex-corner { margin-top: 10px; }
+
+.codex-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(5, 7, 14, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.codex-modal.hidden { display: none; }
+
+.codex-panel {
+  background: var(--color-panel);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 16px;
+  width: min(520px, 100%);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+.codex-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.codex-header h2 { margin: 0; }
+.codex-list { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.codex-empty { color: var(--color-text-dim); text-align: center; padding: 20px 10px; }
+.codex-entry {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-align: left;
+}
+.codex-entry-title { font-weight: 800; }
+.codex-remove-btn {
+  background: none; border: none; color: var(--color-text-dim);
+  cursor: pointer; font-size: 1rem; flex-shrink: 0;
+}
+.codex-remove-btn:hover { color: var(--color-wrong); }
+
+/* ---------------------------------------------------------------------- */
+/* Time machine intro screen                                               */
+/* ---------------------------------------------------------------------- */
+.timemachine-box { max-width: 600px; }
+.timemachine-text { font-size: 1.05rem; line-height: 1.6; color: var(--color-text); font-style: normal; }
 
 /* ---------------------------------------------------------------------- */
 /* Question panel                                                         */
